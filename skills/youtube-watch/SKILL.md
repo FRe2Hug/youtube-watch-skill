@@ -2,6 +2,10 @@
 name: youtube-watch
 description: Watch and find YouTube videos. Given a YouTube URL (youtube.com, youtu.be), ytwatch extracts the transcript (transcript.txt), scene-change screenshots (png) and index.txt that ties each screenshot to what is said at that moment; `search` finds videos on YouTube. Use when the user shares a YouTube link or asks to watch, summarize, explain or "see what it looks like", researches a topic through videos, or wants to find videos on YouTube. Works for videos in any language.
 license: MIT
+metadata:
+  author: FRe2Hug
+  version: 1.1.0
+  tags: [youtube, video, transcript, screenshots, research]
 ---
 
 # Watching YouTube (ytwatch)
@@ -46,6 +50,15 @@ Options (put the URL first)
 
 No captions: if `GROQ_API_KEY` (or `OPENAI_API_KEY`) is set in the environment, the audio is transcribed with Whisper and `transcript.txt` is written the same way. Never print or write the key.
 
+## Scripts
+
+| Script | Purpose | Run |
+|---|---|---|
+| `scripts/ytwatch.sh` | Launcher for macOS, Linux, Git Bash on Windows. Downloads the binary on first use | `sh "<SKILL_DIR>/scripts/ytwatch.sh" <URL or command> [options]` |
+| `scripts/ytwatch.ps1` | Launcher for Windows PowerShell | `powershell -NoProfile -ExecutionPolicy Bypass -File "<SKILL_DIR>/scripts/ytwatch.ps1" <URL or command> [options]` |
+
+Commands besides a URL: `search`, `update`, `selftest`.
+
 ## Search
 
 ```
@@ -55,12 +68,21 @@ sh "<SKILL_DIR>/scripts/ytwatch.sh" search "<query>" -n 20 --year
 - One line per video: `date  length  views  channel  title  URL` (tab-separated). `--year` = uploaded within the last year
 - Use this instead of web search to find YouTube videos. Read the chosen ones with `--subs-only` first.
 
-## How to read
+## Instructions
 
 1. Talk-heavy video (lecture, interview): run `--subs-only` and read transcript.txt first.
 2. When looks matter (equipment, modeling, drawings, a process): run the full command, read `index.txt`, then open only the screenshots you need. Don't open them all at once.
 3. Long video or a tight token budget: `--max-frames 40 --width 768 --dedup`. For one moment: `--start/--end --max-gap 2`.
 4. When answering, cite the screenshot time and file name (`[02:03] 0012_02m03s.png`).
+
+## Examples
+
+```
+sh "<SKILL_DIR>/scripts/ytwatch.sh" "https://youtu.be/<id>" --subs-only                          # lecture: transcript only
+sh "<SKILL_DIR>/scripts/ytwatch.sh" "https://youtu.be/<id>" --max-frames 40 --width 768 --dedup  # how it looks: 40 captures
+sh "<SKILL_DIR>/scripts/ytwatch.sh" "https://youtu.be/<id>" --start 2:15 --end 2:45 --max-gap 2  # one moment in detail
+sh "<SKILL_DIR>/scripts/ytwatch.sh" search "blender hard surface modeling" -n 20 --year          # find recent videos
+```
 
 ## If it fails
 
