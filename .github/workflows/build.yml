@@ -5,14 +5,46 @@ on:
     branches: [main]
     paths-ignore: ["**.md", "skills/**", ".claude-plugin/**", "assets/**", ".gitattributes"]
   schedule:
-    - cron: "0 18 * * 0"   # every Monday 03:00 KST, picks up the newest yt-dlp
+    - cron: "0 18 * * 0"   # every Monday 03:00 KST: rebuild only if yt-dlp has a new version
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Build even if yt-dlp has not changed"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 jobs:
+  # A push always builds (the code changed). The weekly run and a manual run without
+  # "force" build only when PyPI has a newer yt-dlp than the latest release.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.c.outputs.build }}
+    steps:
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.force }}" = "true" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          new=$(curl -fsSL --retry 5 https://pypi.org/pypi/yt-dlp/json | jq -r .info.version)
+          cur=$(gh release view --json name -q .name 2>/dev/null | sed -nE 's/.*\(yt-dlp ([^)]+)\).*/\1/p')
+          echo "yt-dlp on PyPI: $new, in latest release: ${cur:-none}"
+          if [ -n "$new" ] && [ "$new" = "$cur" ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::yt-dlp $new is already released, skipping the build"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
     strategy:
       fail-fast: false
       matrix:

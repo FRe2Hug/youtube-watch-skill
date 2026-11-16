@@ -57,7 +57,7 @@ Reports from other hosts are welcome as issues.
 
 ## Why ytwatch
 
-- **Nothing to install.** The plugin brings one binary with yt-dlp, ffmpeg and deno inside. There is no runtime to set up and nothing to keep updated by hand: `update` fetches a fresh weekly build.
+- **Nothing to install.** The plugin brings one binary with yt-dlp, ffmpeg and deno inside. There is no runtime to set up and nothing to keep updated by hand: `update` fetches the build made for the newest yt-dlp.
 - **Find, then watch.** `search` lists YouTube results with date, length and views, so the agent can pick videos itself.
 - **Screenshots that know what is being said.** `index.txt` puts the spoken line next to every screenshot, so the agent reads text first and opens only the images that matter.
 - **Clean transcripts.** Machine-translated and auto-dubbed tracks are skipped; without captions, Whisper fills in and its usual filler over music is removed.
@@ -84,6 +84,6 @@ The video file is deleted after capture.
 
 ## Build
 
-`.github/workflows/build.yml` builds with PyInstaller on Windows, macOS and Linux runners, runs `selftest` and a live YouTube check on each, and publishes a release. It runs on every push to `main` and every Monday. Source: `ytwatch.py`.
+`.github/workflows/build.yml` builds with PyInstaller on Windows, macOS and Linux runners, runs `selftest` and a live YouTube check on each, and publishes a release. It runs on every push to `main`, and every Monday it rebuilds only if yt-dlp has a new version. Source: `ytwatch.py`.
 
 Licenses: MIT for this repository. The binaries bundle FFmpeg (GPL) and other components; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

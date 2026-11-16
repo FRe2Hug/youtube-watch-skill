@@ -50,14 +50,14 @@ npx skills add FRe2Hug/youtube-watch-skill
 | `--lang ko` | 이 언어의 자막을 먼저 고릅니다. |
 | `--scene 0.2` / `--max-gap 10` | 장면 전환 민감도와 캡처 사이 최대 간격을 정합니다. |
 | `search "검색어" -n 20 --year` | YouTube 를 검색합니다. `--year` 를 붙이면 최근 1년 안에 올라온 영상만 나옵니다. |
-| `update` | 최신 릴리스로 교체합니다. 매주 최신 yt-dlp 로 새로 빌드됩니다. |
+| `update` | 최신 릴리스로 교체합니다. yt-dlp 새 버전이 나오면 새로 빌드됩니다(매주 월요일 확인). |
 | `selftest` | 내장된 ffmpeg 와 deno 가 동작하는지 오프라인으로 점검합니다. |
 
 **자막이 없는 영상**은 `GROQ_API_KEY`(무료 한도 있음)나 `OPENAI_API_KEY` 를 설정하면 Whisper 로 받아 적어서, 같은 `transcript.txt` 형식으로 저장합니다. Whisper 가 말소리가 아니라고 판단한 구간과, 음악 위에 흔히 지어내는 "Thank you." 같은 문장은 걸러 냅니다. 키는 환경변수에서만 읽고 어디에도 기록하지 않습니다. 오디오를 절대 보내지 않으려면 `--no-asr` 를 씁니다.
 
 ## 특징
 
-- **설치할 것이 없습니다.** 플러그인이 yt-dlp·ffmpeg·deno 가 든 실행 파일 하나를 가져옵니다. 런타임을 준비하거나 직접 업데이트할 필요가 없고, `update` 가 매주 새로 빌드된 파일을 받습니다.
+- **설치할 것이 없습니다.** 플러그인이 yt-dlp·ffmpeg·deno 가 든 실행 파일 하나를 가져옵니다. 런타임을 준비하거나 직접 업데이트할 필요가 없고, `update` 가 yt-dlp 새 버전으로 빌드된 파일을 받습니다.
 - **찾고 나서 봅니다.** `search` 가 날짜·길이·조회수와 함께 YouTube 검색 결과를 보여 주므로, 에이전트가 직접 영상을 고를 수 있습니다.
 - **캡처마다 그때 하는 말이 붙습니다.** `index.txt` 가 캡처 옆에 대사를 적어 두므로, 에이전트는 글을 먼저 읽고 필요한 이미지만 엽니다.
 - **깔끔한 자막.** 기계번역·자동 더빙 트랙은 건너뜁니다. 자막이 없으면 Whisper 로 받아 적고, 음악 위에 흔히 지어내는 문장은 걸러 냅니다.
@@ -84,6 +84,6 @@ npx skills add FRe2Hug/youtube-watch-skill
 
 ## 빌드
 
-`.github/workflows/build.yml` 이 Windows·macOS·Linux 러너에서 PyInstaller 로 빌드합니다. 각 러너에서 `selftest` 와 실제 YouTube 시험을 돌린 뒤 릴리스를 올립니다. `main` 에 push 할 때와 매주 월요일에 실행됩니다. 소스는 `ytwatch.py` 입니다.
+`.github/workflows/build.yml` 이 Windows·macOS·Linux 러너에서 PyInstaller 로 빌드합니다. 각 러너에서 `selftest` 와 실제 YouTube 시험을 돌린 뒤 릴리스를 올립니다. `main` 에 push 할 때 실행되고, 매주 월요일에는 yt-dlp 새 버전이 있을 때만 빌드합니다. 소스는 `ytwatch.py` 입니다.
 
 라이선스: 이 저장소의 소스는 MIT 입니다. 실행 파일에는 FFmpeg(GPL) 등이 포함되어 있으니 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 를 참고하세요.
