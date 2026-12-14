@@ -88,14 +88,14 @@ jobs:
           esac
           mkdir ff
           case "$url" in
-            *.zip) unzip -q ff.*.zip -d ff ;;
+            *.zip) python -m zipfile -e ff.*.zip ff ;;
             *.tar.xz) tar -xJf ff.*.tar.xz -C ff ;;
             *.gz) gunzip -c ff.*.gz > ff/ffmpeg ;;
           esac
           cp "$(find ff -type f -name 'ffmpeg${{ matrix.ext }}' | head -1)" .
           curl -fsSL --retry 5 --retry-all-errors -o deno.zip \
             "https://github.com/denoland/deno/releases/latest/download/${{ matrix.deno }}"
-          unzip -q -o deno.zip -d .
+          python -m zipfile -e deno.zip .
           chmod +x ffmpeg${{ matrix.ext }} deno${{ matrix.ext }}
           ./ffmpeg${{ matrix.ext }} -hide_banner -version | head -1
           # a --enable-nonfree FFmpeg may not be redistributed: refuse to ship one
